@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur BTP</title>
+<style>
+  :root { color-scheme: light; --fond:#eef0ee; --carte:#fff; --texte:#1d2a30; --accent:#f2b705; --bord:#8a979c; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --fond:#172025; --carte:#222e34; --texte:#eef2f3; --bord:#6d7c83; }
+  }
+  body { margin:0; padding:16px; background:var(--fond); color:var(--texte); font-family:system-ui,sans-serif; }
+  main { max-width:420px; margin:auto; }
+  h1 { border-bottom:6px solid var(--accent); padding-bottom:8px; }
+  section { background:var(--carte); padding:16px; margin-bottom:16px; border-radius:6px; }
+  label { display:block; margin-bottom:10px; }
+  input { display:block; box-sizing:border-box; width:100%; padding:10px; font-size:1rem; border:1px solid var(--bord); border-radius:4px; background:transparent; color:inherit; }
+  output { display:block; font-size:1.3rem; font-weight:bold; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculateur BTP</h1>
+
+  <section>
+    <h2>Volume de béton (dalle)</h2>
+    <label>Longueur (m) <input id="L" type="number" min="0" step="any"></label>
+    <label>Largeur (m) <input id="l" type="number" min="0" step="any"></label>
+    <label>Épaisseur (cm) <input id="e" type="number" min="0" step="any"></label>
+    <output id="beton">—</output>
+    <p>Pour un dosage indicatif à 350 kg/m³ :</p>
+    <output id="ciment">—</output>
+    <output id="sable">—</output>
+    <output id="gravier">—</output>
+  </section>
+
+  <section>
+    <h2>Surface d’un mur</h2>
+    <label>Longueur (m) <input id="ml" type="number" min="0" step="any"></label>
+    <label>Hauteur (m) <input id="mh" type="number" min="0" step="any"></label>
+    <output id="mur">—</output>
+    <h2>Nombre de briques</h2>
+    <label>Longueur d’une brique (cm) <input id="bl" type="number" min="0" step="any" value="40"></label>
+    <label>Hauteur d’une brique (cm) <input id="bh" type="number" min="0" step="any" value="20"></label>
+    <label>Épaisseur du joint (cm) <input id="j" type="number" min="0" step="any" value="1.5"></label>
+    <output id="briques">—</output>
+  </section>
+
+  <p>Résultats théoriques, sans pertes ni ouvertures. À vérifier avant toute commande.</p>
+</main>
+<script>
+  // Lit un champ ; renvoie NaN s'il est vide ou négatif
+  function lire(id) {
+    const v = document.getElementById(id).value;
+    return v === "" || Number(v) < 0 ? NaN : Number(v);
+  }
+  function afficher(id, valeur, unite) {
+    document.getElementById(id).textContent =
+      Number.isNaN(valeur) ? "—" : valeur.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " " + unite;
+  }
+  document.addEventListener("input", function () {
+    afficher("beton", lire("L") * lire("l") * lire("e") / 100, "m³ de béton");
+    const volume = lire("L") * lire("l") * lire("e") / 100;
+    // Par m³ de béton : 350 kg de ciment, 0,45 m³ de sable, 0,8 m³ de gravier
+    afficher("ciment", Math.ceil(volume * 350 / 50), "sacs de ciment (50 kg)");
+    afficher("sable", volume * 0.45, "m³ de sable");
+    afficher("gravier", volume * 0.8, "m³ de gravier");
+    afficher("mur", lire("ml") * lire("mh"), "m² de mur");
+    // Surface occupée par une brique et son joint, en m²
+    const une = (lire("bl") + lire("j")) * (lire("bh") + lire("j")) / 10000;
+    const n = lire("ml") * lire("mh") / une;
+    afficher("briques", lire("bl") > 0 && lire("bh") > 0 ? Math.ceil(n) : NaN, "briques");
+  });
+</script>
+</body>
+</html>
